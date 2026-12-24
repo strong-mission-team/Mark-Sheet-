@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strong Mission Team Marksheet</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f6;color:#0b2447;font:16px system-ui,sans-serif}
+header{background:#0b2447;color:#fff;text-align:center;padding:20px 12px;border-bottom:5px solid #c9a227}
+h1{margin:0;font-size:22px}header p{margin:6px 0 0;color:#e3c35a}
+main{max-width:480px;margin:auto;padding:14px}
+label{display:flex;gap:10px;align-items:center;background:#fff;padding:10px 12px;border-bottom:1px solid #dde}
+label span{flex:1}
+input{width:64px;font-size:18px;padding:8px;text-align:center;border:1px solid #9aa5b8;border-radius:6px}
+small{color:#5f6b7a;width:34px}
+#sum{font-size:20px;font-weight:700;text-align:center;margin:14px 0;min-height:26px}
+button{width:100%;padding:14px;font-size:17px;font-weight:700;border:0;border-radius:8px;background:#0b2447;color:#fff;margin-bottom:10px}
+button:disabled{opacity:.4}
+#share{background:#1e7a46}
+img{width:100%;border:1px solid #ccd}
+[hidden]{display:none}
+footer{text-align:right;font-size:9px;color:#8a93a3;padding:8px 12px}
+</style></head><body>
+<header><h1>Strong Mission Team</h1><p>Knowledge Test Marksheet</p></header>
+<main>
+<div id="rows"></div>
+<div id="sum" aria-live="polite"></div>
+<button id="make" disabled>Make marksheet</button>
+<div id="out" hidden><img id="pic" alt="Marksheet"><p></p>
+<button id="share">Share on WhatsApp</button><button id="save">Save picture</button></div>
+</main>
+<footer>Created by AA</footer>
+<script>
+const Q=[["Company profile",6],["ESBI model",6],["Marketing plan",8],["What are CCs?",6],["Incentives",7],["Why rich get richer, poor get poorer",8],["Forever: your need or want?",9]];
+const $=id=>document.getElementById(id);
+$("rows").innerHTML=Q.map(([q,m],i)=>`<label><span>${i+1}. ${q}</span><input type="number" inputmode="numeric" min="0" max="${m}" step="1"><small>/ ${m}</small></label>`).join("");
+const inputs=[...document.querySelectorAll("input")];
+let marks=[],total=0,file;
+function update(){
+  $("out").hidden=true;
+  const bad=inputs.findIndex((x,i)=>x.validity.badInput||(x.value!==""&&(+x.value<0||+x.value>Q[i][1]||!Number.isInteger(+x.value))));
+  marks=inputs.map(x=>+x.value);total=marks.reduce((a,b)=>a+b,0);
+  const full=inputs.every(x=>x.value!=="");
+  $("make").disabled=bad>=0||!full;
+  $("sum").textContent=bad>=0?`Question ${bad+1}: enter 0 to ${Q[bad][1]}`:full?`${total} / 50 (${total*2}%) ${total>=40?"PASS":"FAIL"}`:"Enter all 7 marks";
+}
+inputs.forEach(x=>x.oninput=update);update();
+function draw(){
+  const c=document.createElement("canvas");c.width=1000;c.height=1300;
+  const g=c.getContext("2d"),box=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+  const text=(t,x,y,size,col,al="center",bold=true)=>{g.fillStyle=col;g.textAlign=al;g.font=`${bold?"bold ":""}${size}px sans-serif`;g.fillText(t,x,y)};
+  box("#fff",0,0,1000,1300);box("#0b2447",0,0,1000,300);box("#c9a227",0,300,1000,10);
+  g.strokeStyle="#c9a227";g.lineWidth=5;g.beginPath();g.arc(500,90,55,0,7);g.stroke();
+  text("SMT",500,102,34,"#fff");text("STRONG MISSION TEAM",500,206,48,"#fff");text("KNOWLEDGE TEST MARKSHEET",500,260,26,"#e3c35a");
+  const row=(y,bg,n,q,m,o,col,b)=>{box(bg,60,y,880,70);text(n,100,y+45,26,col,"center",b);text(q,150,y+45,26,col,"left",b);text(m,710,y+45,26,col,"center",b);text(o,860,y+45,26,col,"center",b)};
+  row(360,"#0b2447","No.","Questions","Total","Obtained","#fff",true);
+  Q.forEach(([q,m],i)=>row(430+i*70,i%2?"#f4f6fa":"#fff",i+1,q,m,marks[i],"#111",false));
+  row(920,"#c9a227","","Total",50,total,"#111",true);
+  box(total>=40?"#1e7a46":"#a32020",250,1050,500,90);
+  text(`RESULT: ${total>=40?"PASS":"FAIL"}  ${total*2}%`,500,1108,36,"#fff");
+  text("Passing marks: 40 out of 50",500,1190,24,"#5f6b7a");
+  text("Created by AA",960,1278,14,"#8a93a3","right",false);
+  return c;
+}
+$("make").onclick=()=>{
+  const c=draw();$("pic").src=c.toDataURL("image/png");$("out").hidden=false;
+  c.toBlob(b=>file=new File([b],`SMT_Marksheet_${total}.png`,{type:"image/png"}));
+  $("out").scrollIntoView();
+};
+function save(){const a=document.createElement("a");a.href=$("pic").src;a.download=`SMT_Marksheet_${total}.png`;a.click()}
+$("save").onclick=save;
+$("share").onclick=()=>{
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});
+  else save();
+};
+</script></body></html>
